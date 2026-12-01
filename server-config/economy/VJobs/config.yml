@@ -1,5 +1,5 @@
 # =====================================================================
-#  VJobs 설정 - 야생 서버 경제 (docs/ECONOMY.md v0.8, 5장)
+#  VJobs 설정 - 야생 서버 경제 (docs/ECONOMY.md v0.9.5, 5장)
 #  원본: server-config/economy/VJobs/config.yml (레포). 서버에서 직접 고치지 말고 PR로 바꾼 뒤 복사.
 #  /vjobs admin editor 는 쓰지 않는다 (파일 전체를 다시 써서 주석이 사라짐).
 #  모든 섹션을 남겨 둔 이유: 섹션이 없으면 VJobs가 JAR 안의 기본값(18개 직업, 배율 등)을 읽음.
@@ -645,20 +645,36 @@ jobs:
     actions:
       kill:
         ZOMBIE: { money: 30, xp: 3 }
+        ZOMBIE_VILLAGER: { money: 30, xp: 3 }
         SKELETON: { money: 30, xp: 3 }
         SPIDER: { money: 30, xp: 3 }
+        CAVE_SPIDER: { money: 30, xp: 3 }
         CREEPER: { money: 30, xp: 3 }
         DROWNED: { money: 30, xp: 3 }
         HUSK: { money: 30, xp: 3 }
         STRAY: { money: 30, xp: 3 }
+        BOGGED: { money: 30, xp: 3 }
+        PARCHED: { money: 30, xp: 3 }
+        PHANTOM: { money: 30, xp: 3 }
         ENDERMAN: { money: 15, xp: 1.5 }
         WITCH: { money: 30, xp: 3 }
         PILLAGER: { money: 30, xp: 3 }
         VINDICATOR: { money: 30, xp: 3 }
+        EVOKER: { money: 60, xp: 6 }
+        RAVAGER: { money: 150, xp: 15 }
+        BREEZE: { money: 60, xp: 6 }
+        CREAKING: { money: 100, xp: 10 }
+        # 네더 (좀비화 피글린·마그마 큐브는 0원 유지, 스포너 산 블레이즈는 anti-exploit 로 0원)
+        PIGLIN: { money: 30, xp: 3 }
+        HOGLIN: { money: 50, xp: 5 }
+        ZOGLIN: { money: 50, xp: 5 }
         BLAZE: { money: 60, xp: 6 }
         GHAST: { money: 60, xp: 6 }
         WITHER_SKELETON: { money: 100, xp: 10 }
         PIGLIN_BRUTE: { money: 150, xp: 15 }
+        # 엔드 (엔더마이트는 0원 유지)
+        SHULKER: { money: 100, xp: 10 }
+        # 수중·보스
         GUARDIAN: { money: 10, xp: 1 }
         ELDER_GUARDIAN: { money: 1000, xp: 100 }
         WARDEN: { money: 2000, xp: 200 }
