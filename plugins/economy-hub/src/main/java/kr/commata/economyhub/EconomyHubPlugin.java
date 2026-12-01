@@ -11,6 +11,7 @@ import kr.commata.economyhub.guard.PayoutGuard;
 import kr.commata.economyhub.guard.UntrustedBlocks;
 import kr.commata.economyhub.jobs.JobCooldownGuard;
 import kr.commata.economyhub.jobs.JobXpKeeper;
+import kr.commata.economyhub.jobs.KillCooldownBypass;
 import kr.commata.economyhub.jobs.VJobsHook;
 import kr.commata.economyhub.menu.MenuSettings;
 import kr.commata.economyhub.menu.Menus;
@@ -48,6 +49,9 @@ public final class EconomyHubPlugin extends JavaPlugin {
     private boolean xpHooked;
     private JobXpKeeper xpKeeper;
     private VJobsHook vjobsHook;
+    private KillCooldownBypass killCooldown;
+    private String killCooldownProblem = "VJobs 없음";
+    private boolean killCooldownSetting = true;
     private Menus menus;
     private Skills skills;
     private CaveVision caveVision;
@@ -56,6 +60,7 @@ public final class EconomyHubPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         Settings settings = Settings.read(getConfig(), this);
+        killCooldownSetting = settings.killCooldownBypass();
 
         marks = new UntrustedBlocks(this);
         payoutGuard = new PayoutGuard(marks, settings.guardEnabled(), settings.formedBlocks());
@@ -91,7 +96,7 @@ public final class EconomyHubPlugin extends JavaPlugin {
         });
         getLogger().info("EconomyHub " + getPluginMeta().getVersion() + " 활성화 (탈퇴 후 쿨타임 "
                 + cooldownState() + ", 보상 제외 " + payoutState() + ", 탈퇴 후 XP 유지 "
-                + xpState() + ")");
+                + xpState() + ", 처치 쿨타임 해제 " + killCooldownState() + ")");
     }
 
     /** VJobs config.yml 의 job-switch-cooldown.default-seconds. 탈퇴 후 대기 시간은 이 값 하나만 씁니다. */
@@ -200,6 +205,15 @@ public final class EconomyHubPlugin extends JavaPlugin {
             getLogger().warning("직업 보상 이벤트 연결 실패, 피스톤·유체 블록 보상 제외 꺼짐: " + payoutError);
         }
 
+        // 처치 보상에는 VJobs 좌표 쿨타임을 걸지 않음 (ECONOMY.md 5.2). 내부 구조를 못 읽으면 이 기능만 끔
+        killCooldownProblem = hook.payoutCooldownProblem();
+        if (killCooldownProblem == null) {
+            killCooldown = new KillCooldownBypass(this, hook, killCooldownSetting);
+            getServer().getPluginManager().registerEvents(killCooldown, this);
+        } else {
+            getLogger().warning("처치 쿨타임 해제 꺼짐: " + killCooldownProblem);
+        }
+
     }
 
     @Override
@@ -219,6 +233,10 @@ public final class EconomyHubPlugin extends JavaPlugin {
         reloadConfig();
         Settings settings = Settings.read(getConfig(), this);
         payoutGuard.configure(settings.guardEnabled(), settings.formedBlocks());
+        killCooldownSetting = settings.killCooldownBypass();
+        if (killCooldown != null) {
+            killCooldown.configure(killCooldownSetting);
+        }
         menus.reload(MenuSettings.read(getConfig(), getLogger()));
         if (skills != null) {
             skills.reload(SkillSettings.read(getConfig(), getLogger()));
@@ -253,6 +271,18 @@ public final class EconomyHubPlugin extends JavaPlugin {
         return payoutGuard.enabled() ? "켜짐" : "꺼짐 (payout-guard.enabled: false)";
     }
 
+    /** 처치 쿨타임 해제의 실제 상태: VJobs 내부 접근과 config.yml kill-cooldown-bypass 둘 다. */
+    String killCooldownState() {
+        if (killCooldown == null) {
+            return "꺼짐 (" + killCooldownProblem + ")";
+        }
+        if (!killCooldown.enabled()) {
+            return "꺼짐 (kill-cooldown-bypass: false)";
+        }
+        long failures = killCooldown.failures();
+        return failures == 0 ? "켜짐" : "켜짐 (기록 삭제 실패 " + failures + "건)";
+    }
+
     /** 탈퇴 후 XP 유지의 실제 상태. VJobs 설정을 매번 다시 읽음. */
     String xpState() {
         if (xpKeeper == null) {
@@ -273,7 +303,7 @@ public final class EconomyHubPlugin extends JavaPlugin {
         return cancelledPayouts.get();
     }
 
-    record Settings(boolean guardEnabled, Set<Material> formedBlocks) {
+    record Settings(boolean guardEnabled, Set<Material> formedBlocks, boolean killCooldownBypass) {
 
         static Settings read(FileConfiguration config, JavaPlugin plugin) {
             if (config.contains("job-cooldown") || config.contains("payout-guard.max-marks-per-chunk")) {
@@ -290,7 +320,7 @@ public final class EconomyHubPlugin extends JavaPlugin {
                     formed.add(material);
                 }
             }
-            return new Settings(enabled, formed);
+            return new Settings(enabled, formed, config.getBoolean("kill-cooldown-bypass", true));
         }
     }
 }

@@ -32,7 +32,8 @@ final class HubCommand implements BasicCommand {
                     + " (VJobs job-switch-cooldown.default-seconds)"
                     + " · 보상 제외: " + plugin.payoutState()
                     + " · 이번 기동에서 취소한 보상 " + plugin.cancelledPayouts() + "건"
-                    + " · 탈퇴 후 XP 유지: " + plugin.xpState(), NamedTextColor.YELLOW));
+                    + " · 탈퇴 후 XP 유지: " + plugin.xpState()
+                    + " · 처치 쿨타임 해제: " + plugin.killCooldownState(), NamedTextColor.YELLOW));
             if (args.length >= 2) {
                 Player target = plugin.getServer().getPlayerExact(args[1]);
                 if (target == null) {

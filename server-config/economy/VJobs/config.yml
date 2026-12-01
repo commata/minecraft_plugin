@@ -1,5 +1,5 @@
 # =====================================================================
-#  VJobs 설정 - 야생 서버 경제 (docs/ECONOMY.md v0.9.5, 5장)
+#  VJobs 설정 - 야생 서버 경제 (docs/ECONOMY.md v0.9.6, 5장)
 #  원본: server-config/economy/VJobs/config.yml (레포). 서버에서 직접 고치지 말고 PR로 바꾼 뒤 복사.
 #  /vjobs admin editor 는 쓰지 않는다 (파일 전체를 다시 써서 주석이 사라짐).
 #  모든 섹션을 남겨 둔 이유: 섹션이 없으면 VJobs가 JAR 안의 기본값(18개 직업, 배율 등)을 읽음.
@@ -636,7 +636,7 @@ jobs:
 
   hunter:
     display-name: "사냥꾼"
-    description: "몬스터를 잡아 돈을 법니다. 스포너 몹·동물·슬라임은 0원."
+    description: "몬스터를 잡아 돈을 법니다. 스포너 몹·동물은 0원."
     icon: IRON_SWORD
     titles:
       "10": { short: "견습", name: "견습 사냥꾼" }
@@ -656,6 +656,18 @@ jobs:
         BOGGED: { money: 30, xp: 3 }
         PARCHED: { money: 30, xp: 3 }
         PHANTOM: { money: 30, xp: 3 }
+        # v0.9.6: 26.x 새 적대 몹(앵무조개·낙타 탈것)과 언데드 말 (길들인 말은 deny-tamed-animals 로 0원)
+        ZOMBIE_NAUTILUS: { money: 30, xp: 3 }
+        CAMEL_HUSK: { money: 30, xp: 3 }
+        SKELETON_HORSE: { money: 30, xp: 3 }
+        ZOMBIE_HORSE: { money: 30, xp: 3 }
+        # v0.9.6: 무한 농장이 되는 몹은 아주 낮게 (금 농장·분열·감염 블록·소환)
+        ZOMBIFIED_PIGLIN: { money: 1, xp: 0.1 }
+        SLIME: { money: 2, xp: 0.2 }
+        MAGMA_CUBE: { money: 2, xp: 0.2 }
+        SILVERFISH: { money: 1, xp: 0.1 }
+        ENDERMITE: { money: 1, xp: 0.1 }
+        VEX: { money: 1, xp: 0.1 }
         ENDERMAN: { money: 15, xp: 1.5 }
         WITCH: { money: 30, xp: 3 }
         PILLAGER: { money: 30, xp: 3 }
@@ -664,7 +676,7 @@ jobs:
         RAVAGER: { money: 150, xp: 15 }
         BREEZE: { money: 60, xp: 6 }
         CREAKING: { money: 100, xp: 10 }
-        # 네더 (좀비화 피글린·마그마 큐브는 0원 유지, 스포너 산 블레이즈는 anti-exploit 로 0원)
+        # 네더 (스포너 산 블레이즈는 anti-exploit 로 0원)
         PIGLIN: { money: 30, xp: 3 }
         HOGLIN: { money: 50, xp: 5 }
         ZOGLIN: { money: 50, xp: 5 }
@@ -672,7 +684,7 @@ jobs:
         GHAST: { money: 60, xp: 6 }
         WITHER_SKELETON: { money: 100, xp: 10 }
         PIGLIN_BRUTE: { money: 150, xp: 15 }
-        # 엔드 (엔더마이트는 0원 유지)
+        # 엔드
         SHULKER: { money: 100, xp: 10 }
         # 수중·보스
         GUARDIAN: { money: 10, xp: 1 }

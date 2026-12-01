@@ -3,13 +3,14 @@
 새 세션·Worker가 이 문서와 [AGENTS.md](../AGENTS.md)만 읽고 이어서 작업할 수 있도록 **지금 상태**를 적습니다.
 기획 원본은 [ECONOMY.md](ECONOMY.md), 규칙은 AGENTS.md입니다. 이 문서는 진행 기록만 둡니다(규칙·숫자를 새로 정하지 않음).
 
-> 마지막 갱신: 2026-11-26 (Coordinator: Claude Code)
+> 마지막 갱신: 2026-12-02 (Coordinator: Claude Code)
 
 지금 쓰는 로컬 테스트 서버: `plugins/market/run` (`localhost:25565`, RCON 25575 로컬 테스트 전용). Gradle 데몬이 꺼지면 같이 꺼지므로 `runServer` 대신 `java -jar ~/.gradle/caches/run-task-jars/paper/jars/26.3/263.jar nogui`를 그 폴더에서 직접 실행하고, 플러그인 JAR(bank·economy-hub·market)은 `run/plugins/`에 복사합니다. 종료는 RCON `stop`. PR #14·#15 머지 후에는 `main` 빌드가 기준. Claude 백그라운드 셸로 띄우면 세션 재시작 때 꺼지므로 PowerShell `Start-Process -WindowStyle Minimized`로 띄움.
 
 ## 1. 현재 단계: 1.7까지 머지 완료 → 테스트 서버 검증·운영 첫 배포 준비
 
-- 1a Bank, 1b 외부 플러그인 설정 + EconomyHub 직업 보호, 1.5 `/economy`·`/직업`, 1.7 Market, 2.5a 편의 스킬 코드가 모두 `main`에 있습니다. **운영에는 아직 경제 플러그인이 하나도 배포되지 않았습니다.**
+- 1a Bank, 1b 외부 플러그인 설정 + EconomyHub 직업 보호, 1.5 `/economy`·`/직업`, 1.7 Market, 2.5a 편의 스킬 코드가 모두 `main`에 있습니다.
+- **운영 배포됨 (2026-12-02 읽기 전용 확인):** bank·economy-hub·market·trade 0.1.0 JAR이 2026-11-28 13:50에 올라가 있고, VJobs 2.2.0·EconomyShopGUI 7.3.4·VaultUnlocked 2.20.3·LuckPerms 5.5.91도 함께 있습니다. VJobs 설정은 2026-12-01 23:35 재시작부터 v0.9.5(사냥꾼 몹 13종 추가).
 - 다음은 7장 순서대로: 테스트 서버 검증 → `/trade` 개발(사용자 승인됨, 2026-11-26) → 운영 첫 배포(Trade 포함). 2.5b는 그 뒤 따로 승인.
 - 사용자의 인게임 피드백이 계속 최우선입니다(4장).
 
@@ -36,6 +37,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-26 | 농부 매입에 사탕수수·선인장·달콤한 열매·버섯 추가 요청 | 기획 14.4가 "성장이 빨라 매입 안 함"으로 확정돼 있었음 | 사용자 결정으로 ECONOMY.md v0.9.3(63097cd), 구현 39c42fd·1ab34e4·7899a30(설치 표시·버섯 퍼짐) | 머지(#15), 인게임 확인 대기 |
 | 2026-11-26 | `/economy` 하위 화면에 뒤로가기 없음 | Market 메뉴에 허브 버튼 없음 | `/희귀상점`·`/판매` 45, `/뽑기` 18에 메인 허브(aa3bf4a). 서버 상점(ESGUI)은 하단 바에 명령 동작이 없어 제외 | 머지(#15), 인게임 확인 대기 |
+| 2026-12-01 | 사냥꾼: 좀비·크리퍼를 잡아도 돈이 안 들어올 때가 있음 (ZZEMZZEM) | VJobs 같은 칸 10초 쿨타임(`block-cooldown-seconds`)이 몹이 죽은 칸에도 걸림(JAR 확인). 플레이어 앞 같은 칸에서 죽는 몹은 10초에 한 마리만 지급. 운영 로그 경고 없음, VJobs DB에는 지급된 처치만 기록(좀비 8·크리퍼 8). 사용자 재현으로 확인 | 사용자 결정: 처치에만 쿨타임 해제 → EconomyHub `KillCooldownBypass`(ECONOMY.md v0.9.6, 5.1·7.2). 0원이던 적대 몹 1–2원, 빠진 적대 몹 4종 30원(사용자 결정, 5.2). 운영 반영은 VJobs config.yml 복사 + EconomyHub JAR 배포 후 재시작 | 브랜치 `claude/project-thread-muur9w`, 인게임 확인 대기 |
 | 2026-11-26 | `/판매`에 묶음(한 세트) 판매 요청 | 좌클릭 1단위·우클릭 전부만 있었음 | Shift+좌클릭 한 칸(최대 64개) 판매(f4837a0, common `setShiftable` opt-in), 클릭별 "지금 N개 · +M원" 안내(716ee4a) | 머지(#15), 인게임 확인 완료(사용자) |
 
 ## 5. 테스트 기록
