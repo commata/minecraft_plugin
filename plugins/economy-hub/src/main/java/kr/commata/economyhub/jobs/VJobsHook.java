@@ -1,11 +1,13 @@
 package kr.commata.economyhub.jobs;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
@@ -301,6 +303,55 @@ public final class VJobsHook {
             return null;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             return "VJobs 저장소를 읽을 수 없음 (" + e + ")";
+        }
+    }
+
+    /**
+     * VJobs 좌표 보상 쿨타임(anti-exploit.block-cooldown-seconds)의 내부 접근. VJobs 2.2.0 JAR 확인:
+     * {@code VJobsPlugin.getCooldownManager()} → {@code CooldownManager} 의 {@code private key(Location)}
+     * ("월드:x:y:z") 와 {@code private ConcurrentHashMap<String, Long> lastPayout}. JobManager.payout 이 KILL 을 포함한
+     * 모든 행동에서 {@code tryPay(위치, 초)} 를 부르고, 처치의 위치는 몹이 죽은 칸입니다.
+     */
+    private Method cooldownKey;
+    private Field cooldownMap;
+
+    /** 좌표 쿨타임 기록을 지울 수 있는지 (구조만 확인). 못 쓰면 이유. */
+    public String payoutCooldownProblem() {
+        try {
+            Class<?> manager = vjobs.getClass().getMethod("getCooldownManager").getReturnType();
+            Method key = manager.getDeclaredMethod("key", Location.class);
+            Field map = manager.getDeclaredField("lastPayout");
+            if (key.getReturnType() != String.class || !Map.class.isAssignableFrom(map.getType())) {
+                return "VJobs CooldownManager 구조가 예상과 다름";
+            }
+            key.setAccessible(true);
+            map.setAccessible(true);
+            cooldownKey = key;
+            cooldownMap = map;
+            return null;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return "VJobs 좌표 쿨타임에 접근할 수 없음 (" + e + ")";
+        }
+    }
+
+    /**
+     * 이 칸의 좌표 쿨타임 기록을 지웁니다. 매니저는 /jobs reload 로 새로 만들어질 수 있어 매번 다시 읽습니다.
+     * {@link #payoutCooldownProblem()} 이 null 을 돌려준 뒤에만 부릅니다. 지웠거나 기록이 없었으면 true, 실패하면 false.
+     */
+    public boolean clearPayoutCooldown(Location location) {
+        try {
+            Object manager = vjobs.getClass().getMethod("getCooldownManager").invoke(vjobs);
+            if (manager == null || cooldownKey == null) {
+                return false;
+            }
+            Object key = cooldownKey.invoke(manager, location);
+            if (cooldownMap.get(manager) instanceof Map<?, ?> map) {
+                map.remove(key);
+                return true;
+            }
+            return false;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
         }
     }
 

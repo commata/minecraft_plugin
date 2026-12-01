@@ -10,6 +10,11 @@ payout-guard:
   # 유체로 생겼을 때 표시할 블록
   formed-blocks: [STONE, COBBLESTONE, BASALT]
 
+# VJobs 는 anti-exploit.block-cooldown-seconds(같은 칸 10초)를 몹 처치에도 적용해서, 같은 칸에서 죽는 몹은
+# 10초에 한 마리만 보상을 받는다. true 면 처치 직전에 그 칸의 쿨타임 기록을 지워 처치마다 보상한다 (ECONOMY.md 5.2).
+# 블록 캐기 쿨타임은 그대로. 상태는 /economyhub status
+kill-cooldown-bypass: true
+
 # /economy, /직업 메뉴 (ECONOMY.md 7.4). 슬롯 배치는 확정 레이아웃이라 코드에 있고, 여기서는 명령·문구·직업만 바꿉니다.
 # 문구는 MiniMessage 형식 (<#F5C542>, <white> 등).
 menus:
